@@ -1744,7 +1744,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   spawnParticleEvent: {fileID: 11400000, guid: a93f3de6b2f4d96488b37d9f889ed3b5, type: 2}
-  loadEventSO: {fileID: 11400000, guid: 5c1f674bf4d9e674bba723f807716ff3, type: 2}
+  loadEventSO: {fileID: 11400000, guid: 820c6319319801a4987f94ab3d435c01, type: 2}
   entries:
   - type: 0
     prefab: {fileID: 7505165592076352477, guid: aebe0b4269ffc6a4fb6167d4b81ffb78, type: 3}

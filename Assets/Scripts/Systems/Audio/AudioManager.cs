@@ -27,8 +27,6 @@ public class AudioManager : YSingleton<AudioManager>
 
     protected override void OnSingletonInitialized()
     {
-        DontDestroyOnLoad(gameObject);
-
         _bgmSource = gameObject.AddComponent<AudioSource>();
         _bgmSource.playOnAwake = false;
         _bgmSource.loop = true;

@@ -242,6 +242,7 @@ public class UIManager : YSingleton<UIManager>
     {
         foreach (var eventSO in toggleCanvasEvents)
         {
+            if (eventSO == null) continue;
             if (eventSO.canvasToToggle == target)
             {
                 eventSO.RaiseToggleCanvasEvent(state);
@@ -254,6 +255,7 @@ public class UIManager : YSingleton<UIManager>
     {
         foreach (var eventSO in toggleCanvasEvents)
         {
+            if (eventSO == null) continue;
             if (eventSO.canvasToToggle == target)
             {
                 eventSO.RaiseFocusEvent();
@@ -278,6 +280,8 @@ public class UIManager : YSingleton<UIManager>
 
         foreach (var eventSO in toggleCanvasEvents)
         {
+            // 事件资源缺失时跳过，避免单个空引用中断其余画布的复位。
+            if (eventSO == null) continue;
             eventSO.RaiseToggleCanvasEvent(false);
         }
 
