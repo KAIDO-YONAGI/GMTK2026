@@ -1601,7 +1601,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 952237001}
-  - component: {fileID: 952237002}
   m_Layer: 0
   m_Name: Managers
   m_TagString: Untagged
@@ -1628,22 +1627,9 @@ Transform:
   - {fileID: 1600124932}
   - {fileID: 770467901}
   - {fileID: 670484952}
+  - {fileID: 1454112330}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &952237002
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 952237000}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 90955063a891e9246b81da8bc1fecc55, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  playerRoot: {fileID: 7583857174778898416}
-  sceneLoadedEvent: {fileID: 11400000, guid: 9b097c1a1cc740a48a5e90c4e0e548b0, type: 2}
 --- !u!1 &970948103
 GameObject:
   m_ObjectHideFlags: 0
@@ -2092,6 +2078,52 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1441200312}
   m_CullTransparentMesh: 1
+--- !u!1 &1454112329
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1454112330}
+  - component: {fileID: 1454112331}
+  m_Layer: 0
+  m_Name: PlayerScenePresence
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1454112330
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1454112329}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 952237001}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1454112331
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1454112329}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90955063a891e9246b81da8bc1fecc55, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  playerRoot: {fileID: 7583857174778898416}
+  sceneLoadedEvent: {fileID: 11400000, guid: 9b097c1a1cc740a48a5e90c4e0e548b0, type: 2}
 --- !u!1 &1471093293
 GameObject:
   m_ObjectHideFlags: 0
@@ -8180,9 +8212,9 @@ MonoBehaviour:
   groundCheck: {fileID: 8190085970140939342}
   groundCheckRadius: 0.1
   sceneLoadedEvent: {fileID: 11400000, guid: 9b097c1a1cc740a48a5e90c4e0e548b0, type: 2}
-  reincarnationEndEvent: {fileID: 11400000, guid: 92fba088eb8a33d448de9ab09aa82b8e, type: 2}
-  rewindSpeedMultiplier: 1.5
-  rewindSpeedBoostDuration: 2
+  speedBoostEvent: {fileID: 11400000, guid: 92fba088eb8a33d448de9ab09aa82b8e, type: 2}
+  speedBoostMultiplier: 1.5
+  speedBoostDuration: 2
 --- !u!225 &5428931986669227324
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -8494,6 +8526,7 @@ GameObject:
   - component: {fileID: 5311739168720231636}
   - component: {fileID: 8693088212026143283}
   - component: {fileID: 8693088212026143282}
+  - component: {fileID: 8693088212026143284}
   m_Layer: 8
   m_Name: MovementManager
   m_TagString: Untagged
@@ -8541,6 +8574,18 @@ MonoBehaviour:
   sceneLoadedEvent: {fileID: 11400000, guid: 9b097c1a1cc740a48a5e90c4e0e548b0, type: 2}
   reincarnationBegEvent: {fileID: 11400000, guid: f37a074e87627f8498ef5a4e37f6d6ee, type: 2}
   reincarnationEndEvent: {fileID: 11400000, guid: 92fba088eb8a33d448de9ab09aa82b8e, type: 2}
+--- !u!114 &8693088212026143284
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8693088212026143281}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 174a09e245170a94fbaa043fa79d5013, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &8856759800068591191
 GameObject:
   m_ObjectHideFlags: 0

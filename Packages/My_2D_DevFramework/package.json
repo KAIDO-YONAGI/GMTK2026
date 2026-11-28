@@ -1,0 +1,11 @@
+{
+  "name": "com.yonagi.my2ddevframework",
+  "version": "1.0.0",
+  "displayName": "My_2D_DevFramework",
+  "description": "基于 Unity SceneManager 的 2D 开发框架：多场景 Additive 加载、UI 画布管理、二维玩家移动，附可直接运行的样例场景。",
+  "unity": "2022.3",
+  "keywords": ["scene", "ui", "additive", "2d", "player", "framework"],
+  "author": {
+    "name": "YONAGI"
+  }
+}

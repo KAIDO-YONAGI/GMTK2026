@@ -1,4 +1,3 @@
-using Player;
 using UnityEditor;
 using UnityEngine;
 
@@ -24,7 +23,7 @@ public sealed class PlayerMovementEditor : Editor
             EditorGUILayout.Toggle("Can Move", movement.CanMove);
             EditorGUILayout.Toggle("Grounded", movement.IsGrounded);
             EditorGUILayout.FloatField("Horizontal Input", movement.HorizontalInput);
-            EditorGUILayout.FloatField("Aging Rate", movement.AgingRate);
+            EditorGUILayout.FloatField("Speed Multiplier", movement.SpeedMultiplier);
             EditorGUILayout.FloatField("Current Move Speed", movement.CurrentMoveSpeed);
             EditorGUILayout.Toggle("Speed Boost Active", movement.IsSpeedBoostActive);
             EditorGUILayout.FloatField("Speed Boost Remaining", movement.SpeedBoostRemaining);

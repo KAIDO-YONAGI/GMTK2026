@@ -333,8 +333,8 @@
       "source": "embedded",
       "dependencies": {}
     },
-    "com.yonagi.sceneandui.framework": {
-      "version": "file:My_SceneAndUIFrameWork",
+    "com.yonagi.my2ddevframework": {
+      "version": "file:My_2D_DevFramework",
       "depth": 0,
       "source": "embedded",
       "dependencies": {}
