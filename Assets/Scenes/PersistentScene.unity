@@ -154,7 +154,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d97f7395964675f4ba8224d0bc34d227, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  sceneLoadedEvent: {fileID: 0}
+  sceneLoadedEvent: {fileID: 11400000, guid: 9b097c1a1cc740a48a5e90c4e0e548b0, type: 2}
 --- !u!114 &35010388
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -959,7 +959,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1c0fe54877c246c459156ac0e4f231a5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  loadEventSO: {fileID: 11400000, guid: 820c6319319801a4987f94ab3d435c01, type: 2}
   retryEventSO: {fileID: 11400000, guid: 4088e8149793bac45899281c41132346, type: 2}
   retryConfigs:
   - matchScene: {fileID: 11400000, guid: d6eafce2dd8442143ba3574863cd51d9, type: 2}
@@ -1602,6 +1601,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 952237001}
+  - component: {fileID: 952237002}
   m_Layer: 0
   m_Name: Managers
   m_TagString: Untagged
@@ -1630,6 +1630,20 @@ Transform:
   - {fileID: 670484952}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &952237002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 952237000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90955063a891e9246b81da8bc1fecc55, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  playerRoot: {fileID: 7583857174778898416}
+  sceneLoadedEvent: {fileID: 11400000, guid: 9b097c1a1cc740a48a5e90c4e0e548b0, type: 2}
 --- !u!1 &970948103
 GameObject:
   m_ObjectHideFlags: 0
@@ -2315,11 +2329,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   initialPosition: {x: 0, y: 0, z: 0}
-  player: {fileID: 7583857174778898416}
   firstSceneToLoad:
   - {fileID: 11400000, guid: e76f057f942010e418b9d660a649c6c1, type: 2}
-  objectsToUnableWhileGameReset:
-  - {fileID: 7583857174778898416}
+  player: {fileID: 7583857174778898416}
   fadeDuration: 1
   fadeCanva: {fileID: 383477868}
   transitionImagesDuringFade: []
@@ -7974,6 +7986,7 @@ MonoBehaviour:
   reincarnationBegEvent: {fileID: 11400000, guid: f37a074e87627f8498ef5a4e37f6d6ee, type: 2}
   reincarnationEndEvent: {fileID: 11400000, guid: 92fba088eb8a33d448de9ab09aa82b8e, type: 2}
   snapshotAppliedEvent: {fileID: 11400000, guid: 3ae4240a4cb67964c9246f0c3e832efb, type: 2}
+  sceneLoadedEvent: {fileID: 11400000, guid: 9b097c1a1cc740a48a5e90c4e0e548b0, type: 2}
   enableHoldToRewind: 1
   rewindHoldSeconds: 0.3
   maxRewindBaseSeconds: 8

@@ -1,26 +1,36 @@
+using SO.Events;
 using UnityEngine;
 
-public class DeathManager : YSingleton<DeathManager>
+namespace Managers
 {
-    [SerializeField] private DeathEventSO_ deathEventSO;
-    [SerializeField] private ToggleCanvasEventSO gameOverToggleEventSO;
-
-    public MyEnums.DeathType LastDeathType { get; private set; }
-
-    private void OnEnable()
+    public class DeathManager : YSingleton<DeathManager>
     {
-        deathEventSO.deathEvent += OnDeath;
-    }
+        [SerializeField] private DeathEventSO_ deathEventSO;
+        [SerializeField] private ToggleCanvasEventSO gameOverToggleEventSO;
 
-    private void OnDisable()
-    {
-        deathEventSO.deathEvent -= OnDeath;
-    }
+        public DeathType LastDeathType { get; private set; }
 
-    private void OnDeath(MyEnums.DeathType type)
-    {
-        LastDeathType = type;
-        TimeManager.Instance.PauseGame();
-        gameOverToggleEventSO.RaiseToggleCanvasEvent(true);
+        protected override void OnSingletonInitialized()
+        {
+            Debug.Assert(deathEventSO != null, nameof(deathEventSO), this);
+            Debug.Assert(gameOverToggleEventSO != null, nameof(gameOverToggleEventSO), this);
+        }
+
+        private void OnEnable()
+        {
+            deathEventSO.deathEvent += OnDeath;
+        }
+
+        private void OnDisable()
+        {
+            deathEventSO.deathEvent -= OnDeath;
+        }
+
+        private void OnDeath(DeathType type)
+        {
+            LastDeathType = type;
+            TimeManager.Instance.PauseGame();
+            gameOverToggleEventSO.RaiseToggleCanvasEvent(true);
+        }
     }
 }

@@ -1,46 +1,55 @@
 using UnityEngine;
 
-[RequireComponent(typeof(AudioSource))]
-public class AudioPlayer : MonoBehaviour
+namespace Systems.Audio
 {
-    private AudioSource _source;
-    private AudioManager _manager;
-
-    public void Init(AudioManager manager)
+    [RequireComponent(typeof(AudioSource))]
+    public class AudioPlayer : MonoBehaviour
     {
-        _manager = manager;
-        _source = GetComponent<AudioSource>();
-        _source.playOnAwake = false;
-        _source.loop = false;
-        gameObject.SetActive(false);
-    }
+        private AudioSource _source;
+        private AudioManager _manager;
 
-    public void Play(AudioClip clip, float volume, float pitch = 1f)
-    {
-        _source.clip = clip;
-        _source.volume = volume;
-        _source.pitch = pitch;
-        gameObject.SetActive(true);
-        _source.Play();
-        StartCoroutine(WaitForEnd());
-    }
+        private void Awake()
+        {
+            _source = GetComponent<AudioSource>();
+            Debug.Assert(_source != null, nameof(_source), this);
+        }
 
-    private System.Collections.IEnumerator WaitForEnd()
-    {
-        while (_source.isPlaying)
-            yield return null;
-        _manager.ReturnPlayer(this);
-    }
+        public void Init(AudioManager manager)
+        {
+            Debug.Assert(manager != null, nameof(manager), this);
+            _manager = manager;
+            _source.playOnAwake = false;
+            _source.loop = false;
+            gameObject.SetActive(false);
+        }
 
-    public void StopAndReturn()
-    {
-        StopAllCoroutines();
-        if (_source != null) _source.Stop();
-        _manager.ReturnPlayer(this);
-    }
+        public void Play(AudioClip clip, float volume, float pitch = 1f)
+        {
+            _source.clip = clip;
+            _source.volume = volume;
+            _source.pitch = pitch;
+            gameObject.SetActive(true);
+            _source.Play();
+            StartCoroutine(WaitForEnd());
+        }
 
-    private void OnDisable()
-    {
-        StopAllCoroutines();
+        private System.Collections.IEnumerator WaitForEnd()
+        {
+            while (_source.isPlaying)
+                yield return null;
+            _manager.ReturnPlayer(this);
+        }
+
+        public void StopAndReturn()
+        {
+            StopAllCoroutines();
+            _source.Stop();
+            _manager.ReturnPlayer(this);
+        }
+
+        private void OnDisable()
+        {
+            StopAllCoroutines();
+        }
     }
 }

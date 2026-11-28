@@ -123,10 +123,10 @@ Unity MCP 每次调用都会返回大量结构化 JSON，容易快速消耗额�
   - `ProjectSettings/GraphicsSettings.asset` 的 `m_CustomRenderPipeline` 指向 `Assets/URPAssets/New Universal Render Pipeline Asset.asset`（GUID `70dcfc058211a7045b83134a5d1c3e5d`）。
   - `Packages/manifest.json` 安装 `com.unity.render-pipelines.universal` 14.0.12，`com.unity.feature.2d` 为 2.0.1。
   - `PersistentScene` Hierarchy 中新增 `Global Volume Manager` 对象，挂 `Volume + VolumeManager` 组件，用于全局后处理。
-- **代码与资源目录**（2026-08-15 功能域重组后，详见附录"目录功能域重组"小节）：
-  - 核心脚本：`Assets/Scripts/`（Core / Managers / Player / Rewind / Characters / Pathfinding / Gameplay / Systems / UI / SO 十个功能域）
-  - 自研框架：`Assets/FrameWork/`（YSingleton、UIManager、SceneChanger、TimeManager、通用事件 SO 等，2026-08 上旬由 Scripts 迁入）
-  - 预制件：`Assets/Prefabs/`；ScriptableObject 资产：`Assets/SOs/`；材质：`Assets/Materials/`（原名 Metarials，已改正拼写）
+- **代码与资源目录**（2026-11-29 现状）：
+  - 核心脚本：`Assets/Scripts/`（Managers / Player / Rewind / Gameplay / Systems / UI / SO，按目录使用命名空间）
+  - 通用框架：嵌入包 `Packages/My_SceneAndUIFrameWork/`（包名 `com.yonagi.sceneandui.framework`，含 Runtime 与 Samples，使用说明见包根 `README.md`）
+  - 预制件：`Assets/Prefabs/`；ScriptableObject 资产：`Assets/SOs/`；材质：`Assets/Materials/`
   - 美术资源主要位于：`Assets/Sprites/`、`Assets/Animations/`、`Assets/AudioRes/`、`Assets/TextMesh Pro/`
 - **Unity MCP**：CoplayDev `com.coplaydev.unity-mcp` v10.0.0
   - 全局配置：`~/.zcode/cli/config.json` → `mcp.servers.unity`（HTTP 127.0.0.1:8080/mcp）
@@ -303,6 +303,21 @@ Global Volume Manager [Volume + VolumeManager] ← URP 全局后处理
 
 ---
 
+## 场景与 UI 通用框架包
+
+- **包位置**：`Packages/My_SceneAndUIFrameWork/`，包名 `com.yonagi.sceneandui.framework`；运行时程序集 `MySceneAndUIFrameWork`，样例程序集 `MySceneAndUIFrameWork.Samples`；使用说明与样例脚本说明见包根 `README.md`。
+- **范围**：只含 scene 与 UI 通用模块——`YSingleton`/`CommonEnums`、`GameSceneSO`、`SceneLoadEventSO`/`SceneLoadedEventSO`/`ToggleCanvasEventSO`/`VoidEventSO`、`SceneChanger`/`InitialLoad`/`PersistentSceneRegistry`/`TimeManager`/`SceneToggler`、`UIManager`/`CanvasFocusStack`/`ICanvasManager`/`ESCMenuManager`/`GameOverCanvasManager`/`ExitManager`/`ESCButton`/`RetryButton`/`ButtonSceneToggler`。业务逻辑不进包。
+- **`Assets/FrameWork` 已删除**：通用模块迁入包，业务残留分到 `Assets/Scripts`——`GuideCanvas` → `UI/CanvasManagers`，`RetryManager` → `Managers`，`IntEventSO`/`FloatEventSO` → `SO/Events`；移动时 .meta 随文件保留，脚本 GUID 不变，场景与预制件引用不断。
+- **场景切换唯一入口**：`SceneChanger.RequestSceneLoad(List<GameSceneSO>, Vector3, bool)` 先广播 `SceneLoadEventSO` 让订阅方同步收尾，再执行卸载/加载；`RequestFirstSceneLoad(bool)` 加载 `firstSceneToLoad`。直接 Raise 场景加载事件只通知订阅方，不切场景。
+- **场景加载完成事件**改为 `SceneLoadedEventSO`，携带本次场景组首个 `GameSceneSO`；`Assets/SOs/Events/SceneLoadedEvent.asset` 已转换为该类型且 GUID 不变，订阅方不再反查 `SceneChanger`。
+- **玩家引用移出场景管理器**：删除 `SceneChanger.objectsToUnableWhileGameReset`；玩家随场景类型显隐由 `PersistentScene/Managers` 上的 `PlayerScenePresence` 订阅 `SceneLoadedEventSO` 实现；`SceneChanger.player` 为可选引用，只用于落位。
+- **业务面板与管理器**只做引用检查与事件类型迁移，不纳入框架包。
+- **Samples**：`Samples/Scenes/`（InitialScene、PersistentScene、LevelScene、MenuScene）、`Samples/SOAssets/`、`Samples/Prefabs/Teleport.prefab`、`Samples/Scripts/`（SampleCanvasPanel、SamplePlayerController、SampleRetryHandler）；演示 ESC 暂停、Guide 互斥、Blocked Input 阻塞、Reload/Retry/Quit 与整组传送。
+- **编码规则**（全项目统一）：序列化引用在 `Awake`（单例在 `OnSingletonInitialized`）用 `Debug.Assert` 校验一次，调用点直接使用，不逐个判空、不写防御兜底；单例缺失按显式失败处理，禁止 `Instance?.`；必需单例用 `YSingleton.RequiredInstance`；设计上可选用的引用在字段注释标注「可选」并只在唯一入口判断。
+- **协作规则**（Additive 同分支开发）：`PersistentScene` 由集成负责人维护；关卡场景各自负责人；只保存自己负责的场景、不要 `Save All`、不要修改对方场景；玩家、相机、EventSystem、场景与 UI 管理器、跨关卡 UI 只放常驻层；场景组顺序固定；Build Settings 集中维护。
+
+---
+
 ## 修订记录
 
 | 日期 | 修订内容 |
@@ -318,3 +333,4 @@ Global Volume Manager [Volume + VolumeManager] ← URP 全局后处理
 | 2026-07-27 | 新增"GJ 复盘归因"小节：归因一（单点过载+沟通乏力，流程层，附 git 数据佐证与"环形讨论"对策）；归因二（解谜引导盲区，设计层，附 4 份外部资料查证结论与对策）。详见桌面评估报告第九章 |
 | 2026-08-15 | 执行目录功能域重组（B 档）：合并 Rewind 三处、统一 Managers 口径、UI 细分四子目录、SO 按域三分、Metarials→Materials、Files→Docs、删 9 个空目录；36 个移动脚本 GUID 前后一致零断链、编译 0 error（提交 e89d8aa→039a015）；新增旧路径映射表与死代码/零资产清单备查 |
 | 2026-08-25 | ESCCanvas 新增 `QuitButton`(y=-240)：复用既有 `ExitManager.QuitGame()`（组件新挂到 ESCCanvas），OnClick 持久化直绑，零代码新增；同日核实按钮实际名为 `ContinueButton`、Retry 绑独立 `RetryButton` 组件而非 `ESCMenuManager.OnRetryButton`，据此更新附录 |
+| 2026-11-29 | 场景与 UI 通用框架迁入嵌入包 `Packages/My_SceneAndUIFrameWork/`（含 Runtime、Samples 场景/资产/脚本与 README），删除 `Assets/FrameWork`，业务残留分到 `Assets/Scripts`；场景加载完成事件改 `SceneLoadedEventSO`，切场统一走 `SceneChanger.RequestSceneLoad`，玩家显隐改由 `PlayerScenePresence` 订阅事件；全项目脚本按「Awake 断言一次、调用点直接使用」规则清理引用检查；新增框架包、编码规则与 Additive 协作规则小节 |

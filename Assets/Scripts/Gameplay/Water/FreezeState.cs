@@ -1,4 +1,4 @@
-namespace WaterMechanism
+namespace Gameplay.Water
 {
     /// <summary>
     /// 水源冻结状态机（水源级，独立于单元相位 <see cref="WaterFlowUnit.WaterPhase"/>）。

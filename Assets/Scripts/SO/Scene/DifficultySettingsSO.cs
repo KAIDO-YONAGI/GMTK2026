@@ -1,15 +1,18 @@
 using System;
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "DifficultySettingsSO", menuName = "Difficulty/DifficultySettingsSO", order = 0)]
-public class DifficultySettingsSO : ScriptableObject
+namespace SO.Scene
 {
-    [Serializable]
-    public struct SceneDifficulty
+    [CreateAssetMenu(fileName = "DifficultySettingsSO", menuName = "Difficulty/DifficultySettingsSO", order = 0)]
+    public class DifficultySettingsSO : ScriptableObject
     {
-        public GameSceneSO scene;
-        public float agePerSecond;
-    }
+        [Serializable]
+        public struct SceneDifficulty
+        {
+            public GameSceneSO scene;
+            public float agePerSecond;
+        }
 
-    public SceneDifficulty[] entries;
+        public SceneDifficulty[] entries;
+    }
 }

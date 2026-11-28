@@ -1,13 +1,16 @@
 using System;
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "DeathEventSO", menuName = "Events/DeathEventSO", order = 0)]
-public class DeathEventSO_ : ScriptableObject
+namespace SO.Events
 {
-    public event Action<MyEnums.DeathType> deathEvent;
-
-    public void RaiseDeathEvent(MyEnums.DeathType type)
+    [CreateAssetMenu(fileName = "DeathEventSO", menuName = "Events/DeathEventSO", order = 0)]
+    public class DeathEventSO_ : ScriptableObject
     {
-        deathEvent?.Invoke(type);
+        public event Action<DeathType> deathEvent;
+
+        public void RaiseDeathEvent(DeathType type)
+        {
+            deathEvent?.Invoke(type);
+        }
     }
 }

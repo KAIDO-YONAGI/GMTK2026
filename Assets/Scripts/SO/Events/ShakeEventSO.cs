@@ -1,13 +1,17 @@
 using System;
+using Systems.Camera;
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "ShakeEventSO", menuName = "Events/ShakeEventSO", order = 0)]
-public class ShakeEventSO : ScriptableObject
+namespace SO.Events
 {
-    public event Action<CameraShake.ShakeParameters> ShakeEvent;
-
-    public void RaiseShakeEvent(CameraShake.ShakeParameters parameters)
+    [CreateAssetMenu(fileName = "ShakeEventSO", menuName = "Events/ShakeEventSO", order = 0)]
+    public class ShakeEventSO : ScriptableObject
     {
-        ShakeEvent?.Invoke(parameters);
+        public event Action<CameraShake.ShakeParameters> ShakeEvent;
+
+        public void RaiseShakeEvent(CameraShake.ShakeParameters parameters)
+        {
+            ShakeEvent?.Invoke(parameters);
+        }
     }
 }

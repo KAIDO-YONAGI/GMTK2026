@@ -1,62 +1,65 @@
 using UnityEngine;
 
-[System.Serializable]
-public struct AudioItem
+namespace Systems.Audio
 {
-    public AudioClip clip;
-    [Range(0f, 1f)] public float weight;
-}
-
-[System.Serializable]
-public class SFXEntry
-{
-    public MyEnums.SFXType type;
-    public AudioItem[] items;
-}
-
-[System.Serializable]
-public class BGMEntry
-{
-    public MyEnums.BGMType type;
-    public AudioItem[] items;
-}
-
-[CreateAssetMenu(fileName = "AudioConfig", menuName = "Audio/AudioConfig", order = 0)]
-public class AudioConfigSO : ScriptableObject
-{
-    public SFXEntry[] sfxEntries;
-    public BGMEntry[] bgmEntries;
-
-    public AudioClip GetSFXClip(MyEnums.SFXType type)
+    [System.Serializable]
+    public struct AudioItem
     {
-        foreach (var entry in sfxEntries)
-        {
-            if (entry.type == type && entry.items != null && entry.items.Length > 0)
-                return PickWeighted(entry.items);
-        }
-        return null;
+        public AudioClip clip;
+        [Range(0f, 1f)] public float weight;
     }
 
-    public AudioClip GetBGMClip(MyEnums.BGMType type)
+    [System.Serializable]
+    public class SFXEntry
     {
-        foreach (var entry in bgmEntries)
-        {
-            if (entry.type == type && entry.items != null && entry.items.Length > 0)
-                return PickWeighted(entry.items);
-        }
-        return null;
+        public SFXType type;
+        public AudioItem[] items;
     }
 
-    private AudioClip PickWeighted(AudioItem[] items)
+    [System.Serializable]
+    public class BGMEntry
     {
-        float total = 0f;
-        foreach (var item in items) total += item.weight;
-        float r = Random.Range(0f, total);
-        foreach (var item in items)
+        public BGMType type;
+        public AudioItem[] items;
+    }
+
+    [CreateAssetMenu(fileName = "AudioConfig", menuName = "Audio/AudioConfig", order = 0)]
+    public class AudioConfigSO : ScriptableObject
+    {
+        public SFXEntry[] sfxEntries;
+        public BGMEntry[] bgmEntries;
+
+        public AudioClip GetSFXClip(SFXType type)
         {
-            r -= item.weight;
-            if (r <= 0f) return item.clip;
+            foreach (var entry in sfxEntries)
+            {
+                if (entry.type == type && entry.items != null && entry.items.Length > 0)
+                    return PickWeighted(entry.items);
+            }
+            return null;
         }
-        return items[items.Length - 1].clip;
+
+        public AudioClip GetBGMClip(BGMType type)
+        {
+            foreach (var entry in bgmEntries)
+            {
+                if (entry.type == type && entry.items != null && entry.items.Length > 0)
+                    return PickWeighted(entry.items);
+            }
+            return null;
+        }
+
+        private AudioClip PickWeighted(AudioItem[] items)
+        {
+            float total = 0f;
+            foreach (var item in items) total += item.weight;
+            float r = Random.Range(0f, total);
+            foreach (var item in items)
+            {
+                r -= item.weight;
+                if (r <= 0f) return item.clip;
+            }
+            return items[items.Length - 1].clip;
+        }
     }
 }

@@ -1,7 +1,6 @@
-using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
-
-public class VisitedHistoryManager : YSingleton<VisitedHistoryManager>
+namespace UI.Dialog.History
 {
+    public class VisitedHistoryManager : YSingleton<VisitedHistoryManager>
+    {
+    }
 }

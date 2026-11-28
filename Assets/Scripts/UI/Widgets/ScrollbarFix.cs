@@ -5,80 +5,86 @@
 // 拖拽期间暂停反向同步（skipFrames），等 ScrollRect 内部稳定后再恢复。
 // 用法：挂到 Scrollbar 对象上即可，自动查找 ScrollRect。
 
+using System.Collections;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
-using System.Collections;
 
-[RequireComponent(typeof(Scrollbar))]
-public class ScrollbarFix : MonoBehaviour, IDragHandler, IPointerDownHandler, IPointerUpHandler
+namespace UI.Widgets
 {
-    private ScrollRect scrollRect;
-    private Scrollbar scrollbar;
-    private int skipFrames;
-
-    private void Start()
+    [RequireComponent(typeof(Scrollbar))]
+    public class ScrollbarFix : MonoBehaviour, IDragHandler, IPointerDownHandler, IPointerUpHandler
     {
-        scrollRect = GetComponentInParent<ScrollRect>();
-        scrollbar = GetComponent<Scrollbar>();
+        private ScrollRect scrollRect;
+        private Scrollbar scrollbar;
+        private int skipFrames;
 
-        scrollRect.verticalScrollbar = null;
-        scrollbar.onValueChanged.AddListener(OnScrollbarChanged);
-        StartCoroutine(InitializeScrollPosition());
-    }
-
-    private void OnScrollbarChanged(float value)
-    {
-        if (skipFrames > 0)
-            scrollRect.verticalNormalizedPosition = value;
-    }
-
-    private void LateUpdate()
-    {
-        if (!CanScrollVertically())
+        private void Awake()
         {
+            scrollRect = GetComponentInParent<ScrollRect>();
+            scrollbar = GetComponent<Scrollbar>();
+
+            Debug.Assert(scrollRect != null, nameof(scrollRect), this);
+            Debug.Assert(scrollRect.content != null, "scrollRect.content", this);
+            Debug.Assert(scrollRect.viewport != null, "scrollRect.viewport", this);
+            Debug.Assert(scrollbar != null, nameof(scrollbar), this);
+        }
+
+        private void Start()
+        {
+            scrollRect.verticalScrollbar = null;
+            scrollbar.onValueChanged.AddListener(OnScrollbarChanged);
+            StartCoroutine(InitializeScrollPosition());
+        }
+
+        private void OnScrollbarChanged(float value)
+        {
+            if (skipFrames > 0)
+                scrollRect.verticalNormalizedPosition = value;
+        }
+
+        private void LateUpdate()
+        {
+            if (!CanScrollVertically())
+            {
+                scrollRect.StopMovement();
+                scrollRect.verticalNormalizedPosition = 1f;
+                scrollbar.SetValueWithoutNotify(1f);
+                return;
+            }
+
+            if (skipFrames > 0)
+                skipFrames--;
+            else
+                scrollbar.SetValueWithoutNotify(scrollRect.verticalNormalizedPosition);
+        }
+
+        public void OnDrag(PointerEventData eventData) => skipFrames = 2;
+        public void OnPointerDown(PointerEventData eventData) => skipFrames = 2;
+        public void OnPointerUp(PointerEventData eventData) => skipFrames = 2;
+
+        private IEnumerator InitializeScrollPosition()
+        {
+            yield return null;
+            Canvas.ForceUpdateCanvases();
+
+            LayoutRebuilder.ForceRebuildLayoutImmediate(scrollRect.content);
+
             scrollRect.StopMovement();
             scrollRect.verticalNormalizedPosition = 1f;
             scrollbar.SetValueWithoutNotify(1f);
-            return;
         }
 
-        if (skipFrames > 0)
-            skipFrames--;
-        else
-            scrollbar.SetValueWithoutNotify(scrollRect.verticalNormalizedPosition);
-    }
-
-    public void OnDrag(PointerEventData eventData) => skipFrames = 2;
-    public void OnPointerDown(PointerEventData eventData) => skipFrames = 2;
-    public void OnPointerUp(PointerEventData eventData) => skipFrames = 2;
-
-    private IEnumerator InitializeScrollPosition()
-    {
-        yield return null;
-        Canvas.ForceUpdateCanvases();
-
-        if (scrollRect.content != null)
+        private bool CanScrollVertically()
         {
-            LayoutRebuilder.ForceRebuildLayoutImmediate(scrollRect.content);
+            return scrollRect.content.rect.height > scrollRect.viewport.rect.height + 0.01f;
         }
 
-        scrollRect.StopMovement();
-        scrollRect.verticalNormalizedPosition = 1f;
-        scrollbar.SetValueWithoutNotify(1f);
-    }
-
-    private bool CanScrollVertically()
-    {
-        if (scrollRect == null || scrollRect.content == null || scrollRect.viewport == null)
-            return false;
-
-        return scrollRect.content.rect.height > scrollRect.viewport.rect.height + 0.01f;
-    }
-
-    private void OnDestroy()
-    {
-        if (scrollbar != null)
-            scrollbar.onValueChanged.RemoveListener(OnScrollbarChanged);
+        private void OnDestroy()
+        {
+            // 对象/组件可能在 Start 之前被销毁，此时监听尚未注册，保留生命周期判空。
+            if (scrollbar != null)
+                scrollbar.onValueChanged.RemoveListener(OnScrollbarChanged);
+        }
     }
 }

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace WaterMechanism
+namespace Gameplay.Water
 {
     /// <summary>
     /// 水源冻结状态机的转换逻辑封装（纯逻辑，不持有 Unity 对象）。

@@ -1,111 +1,106 @@
+using System;
 using UnityEngine;
 
-/// <summary>
-/// 玩家回溯残影表现。
-/// 单向订阅 ReincarnationManager 的时间线事件，不参与回溯判定或快照存储。
-/// </summary>
-[DisallowMultipleComponent]
-[RequireComponent(typeof(ReincarnationManager))]
-public sealed class PlayerRewindGhostTrail : MonoBehaviour
+namespace Rewind.Ghosts
 {
-    [Header("回溯残影")]
-    [Tooltip("相对于回溯快照变化的采样比例。1 表示每次变化都记录；0 表示不生成残影。")]
-    [SerializeField, Range(0f, 1f)] private float samplingMultiplier = 1f;
-
-    [Tooltip("用作残影视觉来源的 SpriteRenderer。")]
-    [SerializeField] private SpriteRenderer sourceRenderer;
-
-    [Tooltip("相对于源 SpriteRenderer 的排序层级偏移。")]
-    [SerializeField] private int sortingOrderOffset = -1;
-
-    [Tooltip("残影对象池使用的预制件。未指定时会在运行时创建模板。")]
-    [SerializeField] private PlayerGhost ghostPrefab;
-
-    [Tooltip("对象池初始化时创建的残影对象数量。")]
-    [SerializeField, Min(0)] private int prewarmCount = 20;
-
-    private ReincarnationManager rewindSource;
-    private PlayerGhostTrailController trailController;
-
-    private void Awake()
+    /// <summary>
+    /// 玩家回溯残影表现。
+    /// 单向订阅 ReincarnationManager 的时间线事件，不参与回溯判定或快照存储。
+    /// </summary>
+    [DisallowMultipleComponent]
+    [RequireComponent(typeof(ReincarnationManager))]
+    public sealed class PlayerRewindGhostTrail : MonoBehaviour
     {
-        rewindSource = GetComponent<ReincarnationManager>();
+        [Header("回溯残影")]
+        [Tooltip("相对于回溯快照变化的采样比例。1 表示每次变化都记录；0 表示不生成残影。")]
+        [SerializeField, Range(0f, 1f)] private float samplingMultiplier = 1f;
 
-        trailController = new PlayerGhostTrailController(
-            transform,
-            sourceRenderer,
-            ghostPrefab,
-            prewarmCount,
-            samplingMultiplier,
-            sortingOrderOffset);
-    }
+        [Tooltip("用作残影视觉来源的 SpriteRenderer。")]
+        [SerializeField] private SpriteRenderer sourceRenderer;
 
-    private void OnEnable()
-    {
-        Subscribe();
-        trailController?.Resume();
-    }
+        [Tooltip("相对于源 SpriteRenderer 的排序层级偏移。")]
+        [SerializeField] private int sortingOrderOffset = -1;
 
-    private void OnDisable()
-    {
-        Unsubscribe();
-        trailController?.Reset();
-    }
+        // 可选：留空时由控制器在运行时创建残影模板。
+        [Tooltip("残影对象池使用的预制件。未指定时会在运行时创建模板。")]
+        [SerializeField] private PlayerGhost ghostPrefab;
 
-    private void OnDestroy()
-    {
-        Unsubscribe();
-        trailController?.Dispose();
-        trailController = null;
-    }
+        [Tooltip("对象池初始化时创建的残影对象数量。")]
+        [SerializeField, Min(0)] private int prewarmCount = 20;
 
-    private void Update()
-    {
-        bool pauseFade = rewindSource == null || rewindSource.IsRewinding;
-        float fadeDuration = rewindSource != null
-            ? rewindSource.AgeLimitedRewindableSeconds
-            : 0f;
-        trailController?.Update(pauseFade, fadeDuration);
-    }
+        private ReincarnationManager rewindSource;
+        private PlayerGhostTrailController trailController;
 
-    private void Subscribe()
-    {
-        if (rewindSource == null)
+        private void Awake()
+        {
             rewindSource = GetComponent<ReincarnationManager>();
-        if (rewindSource == null)
-            return;
+            Debug.Assert(rewindSource != null, nameof(rewindSource), this);
+            Debug.Assert(sourceRenderer != null, nameof(sourceRenderer), this);
 
-        rewindSource.SnapshotRecorded -= OnSnapshotRecorded;
-        rewindSource.SnapshotApplied -= OnSnapshotApplied;
-        rewindSource.HistoryCleared -= ResetTrail;
+            trailController = new PlayerGhostTrailController(
+                transform,
+                sourceRenderer,
+                ghostPrefab,
+                prewarmCount,
+                samplingMultiplier,
+                sortingOrderOffset);
+        }
 
-        rewindSource.SnapshotRecorded += OnSnapshotRecorded;
-        rewindSource.SnapshotApplied += OnSnapshotApplied;
-        rewindSource.HistoryCleared += ResetTrail;
-    }
+        private void OnEnable()
+        {
+            Subscribe();
+            trailController.Resume();
+        }
 
-    private void Unsubscribe()
-    {
-        if (rewindSource == null)
-            return;
+        private void OnDisable()
+        {
+            Unsubscribe();
+            trailController.Reset();
+        }
 
-        rewindSource.SnapshotRecorded -= OnSnapshotRecorded;
-        rewindSource.SnapshotApplied -= OnSnapshotApplied;
-        rewindSource.HistoryCleared -= ResetTrail;
-    }
+        private void OnDestroy()
+        {
+            Unsubscribe();
+            trailController.Dispose();
+            trailController = null;
+        }
 
-    private void OnSnapshotRecorded(float snapshotTime, float rewindableSeconds)
-    {
-        trailController?.Record(snapshotTime, rewindableSeconds);
-    }
+        private void Update()
+        {
+            trailController.Update(rewindSource.IsRewinding, rewindSource.AgeLimitedRewindableSeconds);
+        }
 
-    private void OnSnapshotApplied(float snapshotTime)
-    {
-        trailController?.RemoveAtOrAfter(snapshotTime);
-    }
+        private void Subscribe()
+        {
+            rewindSource.SnapshotRecorded -= OnSnapshotRecorded;
+            rewindSource.SnapshotApplied -= OnSnapshotApplied;
+            rewindSource.HistoryCleared -= ResetTrail;
 
-    private void ResetTrail()
-    {
-        trailController?.Reset();
+            rewindSource.SnapshotRecorded += OnSnapshotRecorded;
+            rewindSource.SnapshotApplied += OnSnapshotApplied;
+            rewindSource.HistoryCleared += ResetTrail;
+        }
+
+        private void Unsubscribe()
+        {
+            rewindSource.SnapshotRecorded -= OnSnapshotRecorded;
+            rewindSource.SnapshotApplied -= OnSnapshotApplied;
+            rewindSource.HistoryCleared -= ResetTrail;
+        }
+
+        private void OnSnapshotRecorded(float snapshotTime, float rewindableSeconds)
+        {
+            trailController.Record(snapshotTime, rewindableSeconds);
+        }
+
+        private void OnSnapshotApplied(float snapshotTime)
+        {
+            trailController.RemoveAtOrAfter(snapshotTime);
+        }
+
+        private void ResetTrail()
+        {
+            trailController.Reset();
+        }
     }
 }

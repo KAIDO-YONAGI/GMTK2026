@@ -1,30 +1,34 @@
+using Player;
+using Systems.Audio;
 using UnityEngine;
 
-public class PickupSpike : MonoBehaviour
+namespace Gameplay.Spikes
 {
-    private bool isEquipped;
-
-    private void OnTriggerEnter2D(Collider2D other)
+    public class PickupSpike : MonoBehaviour
     {
-        if (!isEquipped && other.CompareTag("Player"))
+        private bool isEquipped;
+
+        private void OnTriggerEnter2D(Collider2D other)
         {
-            PickUp(other.transform);
-            return;
+            if (!isEquipped && other.CompareTag("Player"))
+            {
+                PickUp();
+                return;
+            }
+
+            if (isEquipped && other.TryGetComponent<Ice.Ice>(out var ice))
+            {
+                ice.Break();
+                Destroy(gameObject);
+            }
         }
 
-        if (isEquipped && other.TryGetComponent<Ice>(out var ice))
+        private void PickUp()
         {
-            ice.Break();
-            Destroy(gameObject);
+            isEquipped = true;
+            transform.SetParent(WearableManager.Instance.SelfTransform);
+            transform.localPosition = Vector3.zero;
+            AudioManager.Instance.PlaySFX(SFXType.PickUp);
         }
-    }
-
-    private void PickUp(Transform player)
-    {
-        isEquipped = true;
-        Transform headSlot = WearableManager.Instance != null ? WearableManager.Instance.SelfTransform : null;
-        transform.SetParent(headSlot != null ? headSlot : player);
-        transform.localPosition = Vector3.zero;
-        AudioManager.Instance?.PlaySFX(MyEnums.SFXType.PickUp);
     }
 }

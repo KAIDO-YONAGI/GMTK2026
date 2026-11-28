@@ -1,24 +1,29 @@
+using Systems.Pooling;
 using UnityEngine;
 
-[RequireComponent(typeof(SpriteRenderer))]
-public class PlayerGhost : MonoBehaviour, IPoolable
+namespace Rewind.Ghosts
 {
-    private SpriteRenderer _renderer;
-
-    private void Awake()
+    [RequireComponent(typeof(SpriteRenderer))]
+    public class PlayerGhost : MonoBehaviour, IPoolable
     {
-        _renderer = GetComponent<SpriteRenderer>();
-    }
+        private SpriteRenderer _renderer;
 
-    public SpriteRenderer Renderer => _renderer;
+        private void Awake()
+        {
+            _renderer = GetComponent<SpriteRenderer>();
+            Debug.Assert(_renderer != null, nameof(_renderer), this);
+        }
 
-    public void OnPoolGet()
-    {
-        gameObject.SetActive(true);
-    }
+        public SpriteRenderer Renderer => _renderer;
 
-    public void OnPoolReturn()
-    {
-        gameObject.SetActive(false);
+        public void OnPoolGet()
+        {
+            gameObject.SetActive(true);
+        }
+
+        public void OnPoolReturn()
+        {
+            gameObject.SetActive(false);
+        }
     }
 }

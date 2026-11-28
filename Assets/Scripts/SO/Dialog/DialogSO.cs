@@ -1,41 +1,42 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "DialogSO", menuName = "Dialog/DialogNode", order = 1)]
-public class DialogSO : ScriptableObject
+namespace SO.Dialog
 {
-    public CharacterSO mainCharacter;
-    public DialogLine[] dialogLines;
-    public DialogOption[] nextDialogOptions;
+    [CreateAssetMenu(fileName = "DialogSO", menuName = "Dialog/DialogNode", order = 1)]
+    public class DialogSO : ScriptableObject
+    {
+        public CharacterSO mainCharacter;
+        public DialogLine[] dialogLines;
+        public DialogOption[] nextDialogOptions;
 
-    [Header("主对话的拒绝条件")]
+        [Header("主对话的拒绝条件")]
 
-    public List<RefuseDialogSO> refuseDialogs;
+        public List<RefuseDialogSO> refuseDialogs;
 
-    [Header("子对话的条件设置")]
-    public bool onlyTriggeredOnce;//用于在子对话设置该分支只能进入一次
-    public DialogSO parentDialog;//在子对话（option）设置，用于标记已完成的对话，会阻止进入主分支
+        [Header("子对话的条件设置")]
+        public bool onlyTriggeredOnce;//用于在子对话设置该分支只能进入一次
+        public DialogSO parentDialog;//在子对话（option）设置，用于标记已完成的对话，会阻止进入主分支
 
-}
-[System.Serializable]
-public class DialogLine
-{
-    public CharacterSO speaker;
-    [TextArea(3, 10)] public string text;
-}
-[System.Serializable]
-public class DialogOption
-{
-    public string optionText;
-    public DialogSO nextDialogNode;
-}
-[System.Serializable]
-public class Item
-{
-    public ItemSO itemSO;
-    public int quantity;
-}
+    }
+    [System.Serializable]
+    public class DialogLine
+    {
+        public CharacterSO speaker;
+        [TextArea(3, 10)] public string text;
+    }
+    [System.Serializable]
+    public class DialogOption
+    {
+        public string optionText;
+        public DialogSO nextDialogNode;
+    }
+    [System.Serializable]
+    public class Item
+    {
+        public ItemSO itemSO;
+        public int quantity;
+    }
 
 
 /*
@@ -91,3 +92,4 @@ public class Item
  *   - SO 之间是引用关系，重命名/移动资源会断引用，建议改用 GUID 友好的方式或用 GuidSO。
  * ============================================================
  */
+}

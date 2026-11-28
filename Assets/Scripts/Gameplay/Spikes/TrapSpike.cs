@@ -1,14 +1,17 @@
+using Managers;
 using UnityEngine;
 
-public class TrapSpike : MonoBehaviour
+namespace Gameplay.Spikes
 {
-    [SerializeField] private int damage = 1;
-
-    private void OnTriggerEnter2D(Collider2D other)
+    public class TrapSpike : MonoBehaviour
     {
-        if (!other.CompareTag("Player")) return;
+        [SerializeField] private int damage = 1;
 
-        if (HealthManager.Instance != null)
+        private void OnTriggerEnter2D(Collider2D other)
+        {
+            if (!other.CompareTag("Player")) return;
+
             HealthManager.Instance.ChangeHealth(-damage);
+        }
     }
 }
